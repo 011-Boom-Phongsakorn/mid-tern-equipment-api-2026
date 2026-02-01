@@ -15,18 +15,28 @@ connectDB();
 
 const app = express();
 const server = http.createServer(app);
+
+// CORS origins from environment
+const corsOrigins = process.env.CLIENT_URL
+    ? [process.env.CLIENT_URL, 'http://localhost:5173']
+    : ['http://localhost:5173', 'http://127.0.0.1:5173'];
+
 const io = new Server(server, {
     cors: {
-        origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+        origin: corsOrigins,
         methods: ['GET', 'POST'],
         credentials: true
     }
 });
 
 // Middleware
-app.use(cors());
+app.use(cors({
+    origin: corsOrigins,
+    credentials: true
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
